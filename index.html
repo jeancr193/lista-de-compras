@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Compras</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–verde: #2d6a4f;
+–verde-claro: #52b788;
+–verde-palido: #d8f3dc;
+–amarelo: #f4a261;
+–fundo: #f8faf8;
+–texto: #1b1b1b;
+–cinza: #6b7280;
+–borda: #d1e8d5;
+–branco: #ffffff;
+}
+
+body {
+font-family: ‘DM Sans’, sans-serif;
+background: var(–fundo);
+color: var(–texto);
+min-height: 100vh;
+padding-bottom: 40px;
+}
+
+header {
+background: var(–verde);
+padding: 24px 20px 20px;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+
+header::before {
+content: ‘’;
+position: absolute;
+top: -40px; right: -40px;
+width: 180px; height: 180px;
+background: rgba(255,255,255,0.05);
+border-radius: 50%;
+}
+
+header h1 {
+font-family: ‘Fraunces’, serif;
+font-size: 2rem;
+font-weight: 900;
+color: white;
+letter-spacing: -0.5px;
+}
+
+header p {
+color: var(–verde-palido);
+font-size: 0.85rem;
+margin-top: 4px;
+font-weight: 300;
+}
+
+/* FASES */
+.fases {
+display: flex;
+background: white;
+border-bottom: 1px solid var(–borda);
+}
+
+.fase-btn {
+flex: 1;
+padding: 14px 10px;
+border: none;
+background: transparent;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 0.85rem;
+font-weight: 500;
+color: var(–cinza);
+cursor: pointer;
+border-bottom: 3px solid transparent;
+transition: all 0.2s;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 7px;
+}
+
+.fase-btn.ativa {
+color: var(–verde);
+border-bottom-color: var(–verde);
+}
+
+.fase-btn .icone { font-size: 1.1rem; }
+
+/* CONTEÚDO */
+.container { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+
+/* TELA CASA */
+.add-item {
+background: white;
+border-radius: 16px;
+padding: 16px;
+border: 1px solid var(–borda);
+margin-bottom: 20px;
+display: flex;
+gap: 10px;
+}
+
+.add-item input {
+flex: 1;
+border: none;
+outline: none;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 1rem;
+color: var(–texto);
+background: transparent;
+}
+
+.add-item input::placeholder { color: #bbb; }
+
+.btn-add {
+background: var(–verde);
+color: white;
+border: none;
+border-radius: 10px;
+width: 40px; height: 40px;
+font-size: 1.4rem;
+cursor: pointer;
+display: flex; align-items: center; justify-content: center;
+transition: background 0.2s;
+flex-shrink: 0;
+}
+.btn-add:hover { background: #245a40; }
+
+/* LISTA */
+.lista-titulo {
+font-family: ‘Fraunces’, serif;
+font-size: 1rem;
+font-weight: 700;
+color: var(–verde);
+margin-bottom: 12px;
+display: flex;
+align-items: center;
+gap: 6px;
+}
+
+.badge {
+background: var(–verde-palido);
+color: var(–verde);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 0.75rem;
+font-weight: 600;
+padding: 2px 8px;
+border-radius: 20px;
+}
+
+.item-card {
+background: white;
+border-radius: 14px;
+border: 1px solid var(–borda);
+padding: 14px 16px;
+margin-bottom: 10px;
+display: flex;
+align-items: center;
+gap: 12px;
+transition: box-shadow 0.2s;
+animation: entrar 0.25s ease;
+}
+
+@keyframes entrar {
+from { opacity: 0; transform: translateY(-8px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* TELA MERCADO */
+.item-mercado {
+background: white;
+border-radius: 14px;
+border: 1.5px solid var(–borda);
+padding: 14px 16px;
+margin-bottom: 12px;
+transition: all 0.2s;
+animation: entrar 0.25s ease;
+}
+
+.item-mercado.pego {
+border-color: var(–verde-claro);
+background: #f0faf4;
+}
+
+.item-mercado.pego .nome-item {
+text-decoration: line-through;
+color: var(–cinza);
+}
+
+.item-topo {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.checkbox-custom {
+width: 22px; height: 22px;
+border-radius: 50%;
+border: 2px solid var(–borda);
+cursor: pointer;
+flex-shrink: 0;
+display: flex; align-items: center; justify-content: center;
+transition: all 0.2s;
+background: white;
+}
+
+.item-mercado.pego .checkbox-custom {
+background: var(–verde-claro);
+border-color: var(–verde-claro);
+color: white;
+font-size: 0.8rem;
+}
+
+.nome-item {
+flex: 1;
+font-size: 0.95rem;
+font-weight: 500;
+transition: all 0.2s;
+}
+
+.item-campos {
+display: none;
+margin-top: 12px;
+gap: 10px;
+display: none;
+}
+
+.item-mercado.pego .item-campos {
+display: flex;
+}
+
+.campo-grupo {
+flex: 1;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.campo-label {
+font-size: 0.7rem;
+color: var(–cinza);
+font-weight: 500;
+text-transform: uppercase;
+letter-spacing: 0.5px;
+}
+
+.campo-input {
+border: 1px solid var(–borda);
+border-radius: 8px;
+padding: 8px 10px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 0.95rem;
+color: var(–texto);
+outline: none;
+transition: border 0.2s;
+width: 100%;
+}
+
+.campo-input:focus { border-color: var(–verde-claro); }
+
+.subtotal {
+text-align: right;
+font-size: 0.8rem;
+color: var(–verde);
+font-weight: 600;
+margin-top: 8px;
+}
+
+/* TOTAL */
+.total-card {
+background: var(–verde);
+border-radius: 16px;
+padding: 20px 20px;
+margin-top: 24px;
+color: white;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.total-label {
+font-size: 0.85rem;
+opacity: 0.8;
+}
+
+.total-valor {
+font-family: ‘Fraunces’, serif;
+font-size: 2rem;
+font-weight: 900;
+}
+
+.total-itens {
+font-size: 0.75rem;
+opacity: 0.65;
+margin-top: 2px;
+}
+
+/* LIXO */
+.btn-lixo {
+background: none;
+border: none;
+color: #ccc;
+cursor: pointer;
+font-size: 1rem;
+padding: 4px;
+transition: color 0.2s;
+}
+.btn-lixo:hover { color: #e74c3c; }
+
+/* VAZIA */
+.vazia {
+text-align: center;
+padding: 40px 20px;
+color: #bbb;
+font-size: 0.9rem;
+}
+.vazia .emoji { font-size: 2.5rem; display: block; margin-bottom: 10px; }
+
+.screen { display: none; }
+.screen.ativa { display: block; }
+
+/* BOTÃO IR PRO MERCADO */
+.btn-mercado {
+width: 100%;
+background: var(–amarelo);
+color: white;
+border: none;
+border-radius: 14px;
+padding: 14px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 0.95rem;
+font-weight: 600;
+cursor: pointer;
+margin-top: 16px;
+transition: opacity 0.2s;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+}
+.btn-mercado:hover { opacity: 0.9; }
+</style>
+
+</head>
+<body>
+
+<header>
+  <h1>🛒 Lista de Compras</h1>
+  <p>Organize em casa · Preencha no mercado</p>
+</header>
+
+<div class="fases">
+  <button class="fase-btn ativa" onclick="mudarFase('casa')" id="btn-casa">
+    <span class="icone">🏠</span> Em Casa
+  </button>
+  <button class="fase-btn" onclick="mudarFase('mercado')" id="btn-mercado-tab">
+    <span class="icone">🛍️</span> No Mercado
+  </button>
+</div>
+
+<div class="container">
+
+  <!-- TELA CASA -->
+
+  <div class="screen ativa" id="screen-casa">
+    <div class="add-item">
+      <input type="text" id="input-item" placeholder="Adicionar item... (ex: Arroz)" onkeydown="teclaEnter(event)">
+      <button class="btn-add" onclick="adicionarItem()">+</button>
+    </div>
+
+```
+<div class="lista-titulo">
+  📋 Minha lista <span class="badge" id="contagem">0 itens</span>
+</div>
+
+<div id="lista-casa">
+  <div class="vazia"><span class="emoji">📝</span>Adicione os itens que estão faltando em casa</div>
+</div>
+
+<button class="btn-mercado" onclick="mudarFase('mercado')">
+  🛒 Ir para o Mercado
+</button>
+```
+
+  </div>
+
+  <!-- TELA MERCADO -->
+
+  <div class="screen" id="screen-mercado">
+    <div class="lista-titulo">
+      🛍️ Pegando os itens <span class="badge" id="contagem-mkt">0 restantes</span>
+    </div>
+
+```
+<div id="lista-mercado">
+  <div class="vazia"><span class="emoji">🏠</span>Adicione itens na aba "Em Casa" primeiro</div>
+</div>
+
+<div class="total-card" id="total-card">
+  <div>
+    <div class="total-label">Total da compra</div>
+    <div class="total-itens" id="total-itens-info">0 itens adicionados</div>
+  </div>
+  <div class="total-valor" id="total-valor">R$ 0,00</div>
+</div>
+```
+
+  </div>
+
+</div>
+
+<script>
+  let itens = JSON.parse(localStorage.getItem('lista-compras') || '[]');
+
+  function salvar() {
+    localStorage.setItem('lista-compras', JSON.stringify(itens));
+  }
+
+  function teclaEnter(e) {
+    if (e.key === 'Enter') adicionarItem();
+  }
+
+  function adicionarItem() {
+    const input = document.getElementById('input-item');
+    const nome = input.value.trim();
+    if (!nome) return;
+    itens.push({ id: Date.now(), nome, pego: false, preco: '', qtd: '' });
+    input.value = '';
+    salvar();
+    renderCasa();
+    renderMercado();
+  }
+
+  function removerItem(id) {
+    itens = itens.filter(i => i.id !== id);
+    salvar();
+    renderCasa();
+    renderMercado();
+  }
+
+  function togglePego(id) {
+    const item = itens.find(i => i.id === id);
+    if (item) {
+      item.pego = !item.pego;
+      salvar();
+      renderMercado();
+    }
+  }
+
+  function atualizarCampo(id, campo, valor) {
+    const item = itens.find(i => i.id === id);
+    if (item) {
+      item[campo] = valor;
+      salvar();
+      atualizarTotal();
+      // Atualizar subtotal visualmente
+      const card = document.querySelector(`[data-id="${id}"]`);
+      if (card) {
+        const sub = card.querySelector('.subtotal');
+        if (sub) sub.textContent = calcSubtotal(item);
+      }
+    }
+  }
+
+  function calcSubtotal(item) {
+    const p = parseFloat(item.preco.replace(',', '.')) || 0;
+    const q = parseFloat(item.qtd.replace(',', '.')) || 0;
+    if (p && q) return 'Subtotal: R$ ' + (p * q).toFixed(2).replace('.', ',');
+    return '';
+  }
+
+  function atualizarTotal() {
+    let total = 0;
+    let count = 0;
+    itens.forEach(i => {
+      const p = parseFloat((i.preco || '').replace(',', '.')) || 0;
+      const q = parseFloat((i.qtd || '').replace(',', '.')) || 0;
+      if (p && q) { total += p * q; count++; }
+    });
+    document.getElementById('total-valor').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+    document.getElementById('total-itens-info').textContent = count + (count === 1 ? ' item' : ' itens') + ' preenchidos';
+  }
+
+  function renderCasa() {
+    const lista = document.getElementById('lista-casa');
+    document.getElementById('contagem').textContent = itens.length + (itens.length === 1 ? ' item' : ' itens');
+    if (itens.length === 0) {
+      lista.innerHTML = '<div class="vazia"><span class="emoji">📝</span>Adicione os itens que estão faltando em casa</div>';
+      return;
+    }
+    lista.innerHTML = itens.map(item => `
+      <div class="item-card">
+        <span style="flex:1; font-size:0.95rem; font-weight:500">${item.nome}</span>
+        <button class="btn-lixo" onclick="removerItem(${item.id})">🗑</button>
+      </div>
+    `).join('');
+  }
+
+  function renderMercado() {
+    const lista = document.getElementById('lista-mercado');
+    const restantes = itens.filter(i => !i.pego).length;
+    document.getElementById('contagem-mkt').textContent = restantes + ' restantes';
+
+    if (itens.length === 0) {
+      lista.innerHTML = '<div class="vazia"><span class="emoji">🏠</span>Adicione itens na aba "Em Casa" primeiro</div>';
+      atualizarTotal();
+      return;
+    }
+
+    lista.innerHTML = itens.map(item => `
+      <div class="item-mercado ${item.pego ? 'pego' : ''}" data-id="${item.id}">
+        <div class="item-topo">
+          <div class="checkbox-custom" onclick="togglePego(${item.id})">
+            ${item.pego ? '✓' : ''}
+          </div>
+          <span class="nome-item">${item.nome}</span>
+        </div>
+        ${item.pego ? `
+        <div class="item-campos" style="display:flex">
+          <div class="campo-grupo">
+            <span class="campo-label">Preço (R$)</span>
+            <input class="campo-input" type="number" min="0" step="0.01" placeholder="0,00"
+              value="${item.preco}"
+              oninput="atualizarCampo(${item.id}, 'preco', this.value)">
+          </div>
+          <div class="campo-grupo">
+            <span class="campo-label">Quantidade</span>
+            <input class="campo-input" type="number" min="1" step="1" placeholder="1"
+              value="${item.qtd}"
+              oninput="atualizarCampo(${item.id}, 'qtd', this.value)">
+          </div>
+        </div>
+        <div class="subtotal">${calcSubtotal(item)}</div>
+        ` : ''}
+      </div>
+    `).join('');
+
+    atualizarTotal();
+  }
+
+  function mudarFase(fase) {
+    document.getElementById('screen-casa').classList.toggle('ativa', fase === 'casa');
+    document.getElementById('screen-mercado').classList.toggle('ativa', fase === 'mercado');
+    document.getElementById('btn-casa').classList.toggle('ativa', fase === 'casa');
+    document.getElementById('btn-mercado-tab').classList.toggle('ativa', fase === 'mercado');
+    if (fase === 'mercado') renderMercado();
+  }
+
+  // Init
+  renderCasa();
+</script>
+
+</body>
+</html>
